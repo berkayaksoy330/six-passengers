@@ -1,6 +1,6 @@
 /* Phones and the big screen talk through free public MQTT brokers over secure websockets.
-   Two brokers are used at once, so one can fail. Messages are encrypted with a key made from the room code. */
-const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+   Several brokers are used at once, so any of them can fail. Messages are encrypted with a key made from the room code. */
+const BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 class Link {
   constructor(code, { onMsg, onState }) { this.code = code; this.onMsg = onMsg; this.onState = onState || (() => {}); this.cl = []; this.seen = new Set(); this.subs = []; }
   async open(topics) {

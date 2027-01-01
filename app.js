@@ -26,7 +26,7 @@ const Game = {
   },
   hear(m) {
     let p = this.players.find(x => x.id === m.id);
-    if (m.t === 'hi') { const nm = String(m.name || '').trim().slice(0, 14) || 'Player'; if (!p) { if (this.phase !== 'lobby' || this.players.length >= 8 || this.manual) { this.push(); return; } let k = nm, i = 2; while (this.players.some(x => x.name === k)) k = nm + ' ' + i++; p = { id: String(m.id).slice(0, 12), name: k, on: true }; this.players.push(p); Sound.ctx && Sound.play('vote'); } const fresh = !p.seen || !p.on || Date.now() - p.seen > 9000; p.seen = Date.now(); if (fresh || !p.on) { p.on = true; this.names(); this.push(); this.priv(p); } return; }
+    if (m.t === 'hi') { const nm = String(m.name || '').trim().slice(0, 14) || 'Player'; if (!p) { if (this.players.length >= 8 || this.manual) { this.push(); return; } let k = nm, i = 2; while (this.players.some(x => x.name === k)) k = nm + ' ' + i++; p = { id: String(m.id).slice(0, 12), name: k, on: true, sus: {}, rx: 0, c1: '', c2: '' }; if (this.phase !== 'lobby' && this.phase !== 'end') { p.role = 'good'; if (this.phase === 'clue') p['c' + this.q.n] = clueList(this.X, this.q.n)[this.players.length % 5]; } this.players.push(p); Sound.ctx && Sound.play('vote'); } const fresh = !p.seen || !p.on || Date.now() - p.seen > 9000; p.seen = Date.now(); if (fresh || !p.on) { p.on = true; this.names(); this.push(); this.priv(p); } return; }
     if (!p) return; p.seen = Date.now();
     if (m.t === 'sus' && this.phase === 'clue' && this.q.who.includes(m.v)) { (p.sus ||= {})[this.q.n] = m.v; Sound.play('pop'); this.suspects(); }
     if (m.t === 'rx' && RX[m.e] && !$('#film').hidden && Date.now() - (p.rt || 0) > 350) { p.rt = Date.now(); p.rx = (p.rx || 0) + 1; const i = document.createElement('i'); i.textContent = RX[m.e]; const b = document.createElement('b'); b.textContent = p.name; i.append(b); i.style.left = 4 + rnd(88) + '%'; i.style.setProperty('--r', rnd(30) - 15 + 'deg'); $('#react').append(i); setTimeout(() => i.remove(), 3700); }
@@ -38,9 +38,9 @@ const Game = {
   priv(p) { if (this.link && p.role) this.link.send('p/' + p.id, { sid: this.sid, bad: p.role === 'bad', c1: p.c1, c2: p.c2, role: p.role === 'bad' ? badText(this.X) : '', award: p.award || '' }, true); },
   /* ---- start ---- */
   begin(manual) {
-    this.manual = manual; this.sid = Math.random().toString(36).slice(2, 8); this.votes = {}; this.log = {}; this.endInfo = null; this.players = this.players.filter(p => p.on);
+    this.manual = manual; this.sid = Math.random().toString(36).slice(2, 8); this.votes = {}; this.log = {}; this.endInfo = null; this.players = this.players.filter(p => p.on || Date.now() - p.seen < 240000);
     let last; try { last = localStorage.getItem('six-last'); } catch {} const pool = CREATURES.filter(c => c !== last); this.X = pool[rnd(pool.length)]; try { localStorage.setItem('six-last', this.X); } catch {}
-    const bad = this.players.length >= 3 && rnd(3) < 2 ? rnd(this.players.length) : -1; this.players.forEach((p, i) => { p.role = i === bad ? 'bad' : 'good'; p.c1 = p.c2 = p.award = ''; p.ready = false; p.sus = {}; p.rx = 0; });
+    const awake = this.players.filter(p => p.on), bad = awake.length >= 3 && rnd(3) < 2 ? this.players.indexOf(awake[rnd(awake.length)]) : -1; this.players.forEach((p, i) => { p.role = i === bad ? 'bad' : 'good'; p.c1 = p.c2 = p.award = ''; p.ready = false; p.sus = {}; p.rx = 0; });
     this.enter(); this.run(0, []);
   },
   enter() { $('#poster').innerHTML = ''; Stage.key = ''; Sound.start(); $('#lobby').hidden = true; $('#film').hidden = false; document.body.style.overflow = 'hidden'; $('#result').hidden = true; try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} if (!/claude/.test(location.hostname)) document.documentElement.requestFullscreen?.().catch(() => {}); },
