@@ -1,0 +1,34 @@
+/* What a player sees on their phone. */
+const Phone = {
+  go(code) {
+    document.body.className = 'phone'; document.getElementById('lobby').remove(); this.el = document.getElementById('phone'); this.el.hidden = false; this.code = code;
+    const ls = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
+    this.ls = ls; this.id = ls('six-id') || Math.random().toString(36).slice(2, 10); ls('six-id', this.id); this.st = null; this.pv = null;
+    this.name = ls('six-in') === code ? ls('six-name') : ''; this.enter(!this.name);
+  },
+  enter(ask) { if (!ask) return this.join(); this.el.innerHTML = `<h1>Six Passengers</h1><form><label>Your name<input id="nm" maxlength="14" autocomplete="off" autocapitalize="words" required></label><button class="btn" style="margin-top:18px">Get on the train</button></form><p>Keep this screen secret. Turn your sound off.</p>`; const i = this.el.querySelector('#nm'); i.value = this.ls('six-name') || ''; this.el.querySelector('form').onsubmit = e => { e.preventDefault(); const n = i.value.trim(); if (!n) return; this.name = n; this.ls('six-name', n); this.ls('six-in', this.code); this.join(); }; },
+  join() {
+    this.render(); this.link = new Link(this.code, { onState: up => { this.up = up; if (up) this.hello(); this.render(); }, onMsg: (t, m) => { if (t === 's') { if (this.st && m.sid === this.st.sid && m.n < this.st.n) return; if (!this.st || m.sid !== this.st.sid) this.mine = null; this.st = m; this.at = Date.now(); if (!m.players.some(p => p.id === this.id) && m.phase !== 'full') this.hello(); } else this.pv = m; this.render(); } });
+    this.link.open(['s', 'p/' + this.id]); setInterval(() => this.up && this.hello(), 5000); document.addEventListener('visibilitychange', () => { if (!document.hidden && this.up) this.hello(); });
+    try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {}
+  },
+  hello() { if (Date.now() - (this.lh || 0) < 1200) return; this.lh = Date.now(); this.link.send('h', { t: 'hi', id: this.id, name: this.name }); },
+  pick(v) { const q = this.st.q; this.mine = { k: q.k, v }; this.link.send('h', { t: 'vote', id: this.id, k: q.k, v }); navigator.vibrate?.(20); this.render(); },
+  render() {
+    const s = this.st, e = esc, pv = this.pv && s && this.pv.sid === s.sid ? this.pv : null; let h; const key = JSON.stringify([s && [s.phase, s.q, s.sid, s.end, s.players.length], pv, this.up, this.mine, this.sus, this.peek]); if (key === this.k) return; this.k = key;
+    if (!s) h = `<h2>${this.up ? 'Looking for your train' : 'Connecting'}</h2><p>${this.up ? 'If this takes long, check that the big screen is still open.' : 'This needs internet.'}</p>`;
+    else if (s.phase === 'lobby') h = `<h2>You're on board, ${e(this.name)}.</h2><p>${s.players.length} on the train. The film starts on the big screen.</p>`;
+    else if (s.phase === 'full') h = `<h2>This train has already left.</h2><p>Wait for the next game.</p>`;
+    else if (s.phase === 'role') h = !pv ? '<h2>Your role is coming</h2>' : this.peek !== 'role' + s.sid ? `<h2>Your secret role</h2><p>Make sure nobody can see your screen.</p><button class="btn" data-peek="role${s.sid}">Show my role</button>` : `${this.role(pv)}<button class="btn" data-ready>I've read it</button>`;
+    else if (s.phase === 'clue' && pv) { const c = pv['c' + s.q.n], my = this.sus && this.sus.k === s.sid + s.q.n ? this.sus.v : null; h = !c ? '<h2>Your clue is coming</h2>' : `<div class="secret"><small>${pv.bad ? 'Your lie. Say this, or make up your own.' : 'Your secret clue. It is true.'}</small>${e(c)}</div><p><b style="color:var(--ink)">Who do you suspect?</b> Nobody sees your name.</p><div class="sg">${s.q.who.map(w => `<button class="v" data-sus="${w}" aria-pressed="${my === w}">${NAMES[w]}</button>`).join('')}</div>`; }
+    else if (s.phase === 'vote') { const m = this.mine && this.mine.k === s.q.k ? this.mine.v : null; h = `<h2>${e(s.q.text)}</h2>${s.q.opts.map(([v, l]) => `<button class="v" data-v="${e(v)}" aria-pressed="${m === v}">${e(l)}</button>`).join('')}<p>${m ? 'Vote sent. You can change it until time runs out.' : s.q.again ? 'It was a tie. Vote again.' : 'Your vote is secret.'}</p>`; }
+    else if (s.phase === 'end') { const won = pv && pv.bad ? s.end.id !== 'A' : s.end.id === 'A'; h = `<h2>${won ? 'You won.' : 'You lost.'}</h2><p>${e(s.end.line)}</p><div class="secret"><small>Ending</small>${e(s.end.name)}</div>${pv && pv.award ? `<div class="secret"><small>Your award</small>${e(pv.award)}</div>` : ''}<button class="btn" data-share>Share the result</button><p>Want another ride? Start it on the big screen.</p>`; }
+    else h = `<h2>Watch the big screen.</h2><p>React while you watch. It shows up on the screen.</p><div class="rx">${RX.map((x, i) => `<button data-rx="${i}" aria-label="React ${x}">${x}</button>`).join('')}</div>${pv ? `<button class="link" data-peek="${this.peek === 'x' ? '' : 'x'}">${this.peek === 'x' ? 'Hide' : 'Look at my secrets again'}</button>${this.peek === 'x' ? this.role(pv) + (pv.c1 ? `<div class="secret"><small>Clue 1</small>${e(pv.c1)}</div>` : '') + (pv.c2 ? `<div class="secret"><small>Clue 2</small>${e(pv.c2)}</div>` : '') : ''}` : ''}`;
+    this.el.innerHTML = `<div class="who"><span>${e(this.name || '')}</span><span>${this.up ? '' : 'Reconnecting'}</span></div>${h}`;
+    this.el.querySelectorAll('[data-peek]').forEach(b => b.onclick = () => { this.peek = b.dataset.peek; this.render(); }); this.el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => this.pick(b.dataset.v));
+    this.el.querySelectorAll('[data-sus]').forEach(b => b.onclick = () => { this.sus = { k: s.sid + s.q.n, v: b.dataset.sus }; this.link.send('h', { t: 'sus', id: this.id, v: b.dataset.sus }); navigator.vibrate?.(20); this.render(); }); this.el.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { this.link.send('h', { t: 'rx', id: this.id, e: +b.dataset.rx }); navigator.vibrate?.(12); });
+    const r = this.el.querySelector('[data-ready]'); if (r) r.onclick = () => { this.link.send('h', { t: 'ready', id: this.id, sid: s.sid }); r.textContent = 'Look at the big screen'; r.disabled = true; };
+    const sh = this.el.querySelector('[data-share]'); if (sh) sh.onclick = async () => { const text = `${s.end.share}\n${location.origin + location.pathname}`; try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); sh.textContent = 'Copied'; } } catch {} };
+  },
+  role: pv => pv.bad ? `<div class="secret"><small>You are the traitor</small>${esc(pv.role)}</div>` : `<div class="secret"><small>You are a passenger</small>One of the six on screen is not human. Find it and throw it off the train. Be careful: someone in this room may be working for it.</div>`,
+};
