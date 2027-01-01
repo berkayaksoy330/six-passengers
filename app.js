@@ -19,7 +19,7 @@ const Game = {
     else { $('#joinbox').hidden = $('#codeform').hidden = true; $('#start').style.display = 'none'; $('#savec').style.display = 'none'; }
     this.names(); $('#start').onclick = () => this.begin(false); $('#manual').onclick = () => { $('#count').hidden = false; $('#manual').hidden = true; $('#start').hidden = true; }; document.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { this.players = Array.from({ length: +x.dataset.n }, (_, i) => ({ id: 'm' + i, name: 'Player ' + (i + 1), on: true, seen: 1e15 })); this.begin(true); });
     const sv = this.load(); if (sv && sv.step > 3) { $('#resume').hidden = false; $('#resume').onclick = () => this.resume(sv); }
-    $('#pause').onclick = () => this.pause(); $('#skip').onclick = () => this.skip(); $('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}); $('#mute').onclick = () => { this.muted = !this.muted; if (Sound.master) Sound.master.gain.value = this.muted ? 0 : 1; $('#mute').textContent = this.muted ? 'Sound on' : 'Sound off'; };
+    $('#pause').onclick = () => this.pause(); $('#skip').onclick = () => this.skip(); $('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : (parent===window?()=>document.documentElement.requestFullscreen?.()??Promise.resolve():()=>Promise.resolve())().catch(() => {}); $('#mute').onclick = () => { this.muted = !this.muted; if (Sound.master) Sound.master.gain.value = this.muted ? 0 : 1; $('#mute').textContent = this.muted ? 'Sound on' : 'Sound off'; };
     addEventListener('keydown', e => { if ($('#film').hidden || /INPUT|BUTTON/.test(e.target.tagName)) return; if (e.code === 'Space') { e.preventDefault(); this.pause(); } if (e.code === 'ArrowRight') this.skip(); if (e.key === 'f') $('#full').click(); });
     let aw; const wake = () => { document.body.classList.add('awake'); clearTimeout(aw); aw = setTimeout(() => document.body.classList.remove('awake'), 2600); }; addEventListener('pointermove', wake); addEventListener('pointerdown', wake);
     Sound.preload();
@@ -43,7 +43,7 @@ const Game = {
     const awake = this.players.filter(p => p.on), bad = awake.length >= 3 && rnd(3) < 2 ? this.players.indexOf(awake[rnd(awake.length)]) : -1; this.players.forEach((p, i) => { p.role = i === bad ? 'bad' : 'good'; p.c1 = p.c2 = p.award = ''; p.ready = false; p.sus = {}; p.rx = 0; });
     this.enter(); this.run(0, []);
   },
-  enter() { $('#poster').innerHTML = ''; Stage.key = ''; Sound.start(); $('#lobby').hidden = true; $('#film').hidden = false; document.body.style.overflow = 'hidden'; $('#result').hidden = true; try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} if (!/claude/.test(location.hostname)) document.documentElement.requestFullscreen?.().catch(() => {}); },
+  enter() { $('#poster').innerHTML = ''; Stage.key = ''; Sound.start(); $('#lobby').hidden = true; $('#film').hidden = false; document.body.style.overflow = 'hidden'; $('#result').hidden = true; try { navigator.wakeLock?.request('screen').catch(() => {}); } catch {} if (!/claude/.test(location.hostname)) (parent===window?()=>document.documentElement.requestFullscreen?.()??Promise.resolve():()=>Promise.resolve())().catch(() => {}); },
   save(step, res) { try { sessionStorage.setItem('six-game', JSON.stringify({ code: this.code, sid: this.sid, manual: this.manual, step, res, X: this.X, log: this.log, players: this.players.map(({ id, name, role, c1, c2, sus, rx }) => ({ id, name, role, c1, c2, sus, rx })) })); } catch {} },
   load() { try { return JSON.parse(sessionStorage.getItem('six-game')); } catch { return null; } },
   resume(sv) { this.X = sv.X; this.manual = sv.manual; this.sid = sv.sid; this.log = sv.log; this.votes = {}; this.players = sv.players.map(p => ({ ...p, on: true, seen: sv.manual ? 1e15 : Date.now() })); this.enter(); this.run(sv.step, sv.res); },
@@ -129,5 +129,5 @@ const Game = {
     try { sessionStorage.removeItem('six-game'); } catch {}
   },
 };
-{ const j = new URLSearchParams(location.search).get('j'); if (j && /^[A-Za-z]{4}$/.test(j)) Phone.go(j.toUpperCase()); else Game.init();
+{ const j = new URLSearchParams(location.search).get('j'); if (j && /^[A-Za-z]{4}$/.test(j)) Phone.go(j.toUpperCase()); else { Game.init(); if (parent !== window) { document.body.classList.add('inframe'); parent.postMessage({ nl: 'train', code: Game.code }, location.origin); } }
   if ($('#codeform')) $('#codeform').onsubmit = e => { e.preventDefault(); const v = $('#codein').value.trim().toUpperCase(); if (/^[A-Z]{4}$/.test(v)) { const u = new URL(location.href); u.searchParams.set('j', v); location.href = u.href; } }; }

@@ -1,12 +1,12 @@
-# Six Passengers
+# Nightliar
 
-An interactive horror film for 3 to 8 friends. One big screen, everyone votes from their phone.
+Films and party games for 2 to 8 friends. One big screen, everyone's phone, nothing to install.
 
-Open the site on a laptop or TV, scan the QR code with your phones, press Start.
+Live: https://berkayaksoy330.github.io/six-passengers
 
-- `story.js` the whole script, choices and clues (spoilers)
-- `art.js`, `stage.js` the drawings and the camera
-- `sound.js`, `voices.json` effects and voices (voices made with Kokoro, Apache 2.0)
-- `net.js`, `phone.js`, `app.js` phones, voting and the game
+- `index.html` the shelf, `play/` the phone page
+- `core/` the shared engine: room, votes, timing, music, characters, end pictures
+- `core/films.js` the list of films. Each film has its own folder with `film.js` (story), `scenes.js` (pictures), `lines.json` (subtitles) and `voices.json` (speech)
+- `train/` Six Passengers, the first film, runs on its own older engine
 
-Runs as a static site with no server of its own. Phones connect through public MQTT brokers (HiveMQ, EMQX).
+Voices: Kokoro TTS (Apache 2.0). Fonts: Barlow (OFL). Phones connect through public MQTT brokers, messages are encrypted with a key made from the room code.

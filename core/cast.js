@@ -1,0 +1,37 @@
+/* More people. cast(id, {skin, eye, hair, cut, fit, a, b, fem, wide, x}) adds somebody that person() can draw. */
+const curls = (pts, r) => pts.map(([x, y, k = 1]) => `<circle cx="${x}" cy="${y}" r="${r * k}"/>`).join('');
+const CUTS = {
+  curly: [curls([[-78, 30], [-88, 0], [-90, -34], [-76, -66], [-50, -92], [-18, -106], [18, -106], [50, -92], [76, -66], [90, -34], [88, 0], [78, 30], [-60, -40], [60, -40], [0, -70]], 32), curls([[-58, -44], [-40, -62], [-18, -72], [6, -74], [30, -66], [50, -50], [60, -34, .8], [-62, -26, .7]], 20)],
+  bob: ['<path d="M-82,62C-96,10-92,-104 0,-108C92,-104 96,10 82,62C70,72 52,70 44,64L-44,64C-52,70-70,72-82,62Z"/>', '<path d="M-72,34C-84,-62-50,-104 0,-104C50,-104 84,-62 72,34C68,10 64,-8 62,-24C20,-14-20,-14-62,-24C-64,-8-68,10-72,34Z"/>'],
+  pony: ['<path d="M30,-96C110,-120 136,-40 112,40C104,70 84,60 88,30C96,-20 80,-60 34,-70Z"/><path d="M-68,4C-80,-70-46,-104 0,-104C46,-104 80,-70 68,4Z"/>', '<path d="M-64,-8C-72,-70-36,-98 0,-98C36,-98 72,-70 64,-8C60,-42 30,-60-14,-66C-40,-58-58,-38-64,-8Z"/>'],
+  quiff: ['<path d="M-66,-8C-74,-50-60,-86-30,-96C20,-112 72,-80 66,-8Z"/>', '<path d="M-66,-16C-70,-56-62,-84-34,-96C-20,-124 54,-128 66,-92C82,-76 72,-40 64,-16C60,-34 56,-46 46,-54C14,-46-22,-50-44,-58C-58,-48-62,-34-66,-16Z"/>'],
+  long: ['<path d="M-80,150C-104,60-100,-108 0,-112C100,-108 104,60 80,150C60,166 46,150 42,96L-42,96C-46,150-60,166-80,150Z"/>', '<path d="M-72,44C-86,-56-52,-106 0,-106C52,-106 86,-56 72,44C66,6 52,-36 4,-70C-44,-40-66,6-72,44Z"/>'],
+  buzz: ['<path d="M-64,0C-74,-62-42,-98 0,-98C42,-98 74,-62 64,0Z"/>', '<path d="M-64,-14C-70,-66-40,-97 0,-97C40,-97 70,-66 64,-14C60,-40 48,-56 30,-60C10,-64-10,-64-30,-60C-48,-56-60,-40-64,-14Z"/>'],
+  slick: ['<path d="M-68,2C-80,-66-46,-102 0,-102C46,-102 80,-66 68,2Z"/>', '<path d="M-64,-16C-70,-62-44,-98 0,-98C44,-98 70,-62 64,-16C58,-50 40,-70 0,-76C-40,-70-58,-50-64,-16Z"/>'],
+  messy: ['<path d="M-74,8C-96,-40-74,-100-20,-110C40,-124 96,-70 76,8Z"/>', '<path d="M-68,-6C-82,-44-66,-92-24,-104L-30,-118L2,-108L26,-120L32,-102C66,-92 82,-46 68,-6C64,-24 60,-34 52,-42L40,-26L28,-48L10,-28L-4,-50L-22,-28L-34,-48L-50,-26C-60,-30-64,-18-68,-6Z"/>'],
+};
+const FITS = {
+  hoodie: (a, b) => `<path d="M-52,98C-60,140-30,160 0,160C30,160 60,140 52,98C72,110 78,130 66,150C34,186-34,186-66,150C-78,130-72,110-52,98Z" fill="${b}"/><path d="M-20,166L-24,240M20,166L24,232" stroke="#f3efe4" stroke-width="5" stroke-linecap="round"/><path d="M-60,330H60L74,420H-74Z" fill="${b}"/>`,
+  turtle: (a, b) => `<path d="M-32,84C-34,108-30,122 0,124C30,122 34,108 32,84C20,96-20,96-32,84Z" fill="${b}"/><path d="M-90,200Q0,232 90,200M-96,260Q0,292 96,260M-100,320Q0,352 100,320" stroke="${b}" stroke-width="9" fill="none"/>`,
+  shirt: (a, b) => `<path d="M-34,98L0,140L34,98L48,110L16,168L0,146L-16,168L-48,110Z" fill="${b}"/><path d="M0,146V420" stroke="${b}" stroke-width="6"/>${[190, 250, 310, 370].map(y => `<circle cx="10" cy="${y}" r="4.5" fill="${b}"/>`).join('')}<path d="M34,210h42v40q-21,16-42,0Z" fill="${b}" opacity=".7"/>`,
+  tee: (a, b) => `<path d="M-46,102C-40,136 40,136 46,102L36,94C24,116-24,116-36,94Z" fill="${b}"/>`,
+  suit: (a, b) => `<path d="M-36,98L0,210L36,98L24,90L-24,90Z" fill="#f4f1ea"/><path d="M-10,118H10L6,138L0,148L-6,138Z" fill="${b}"/><path d="M-44,98L0,214L-26,250L-74,150L-82,124ZM44,98L0,214L26,250L74,150L82,124Z" fill="#000" opacity=".28"/><path d="M0,214V420" stroke="#000" stroke-opacity=".35" stroke-width="5"/>`,
+  sparkle: (a, b) => `<path d="M-60,104C-40,170 40,170 60,104L50,98C34,140-34,140-50,98Z" fill="${b}"/><g fill="#fff" opacity=".75">${Array.from({ length: 26 }, (_, i) => `<circle cx="${-88 + (i * 53) % 178}" cy="${176 + (i * 37) % 230}" r="${2 + i % 3}"/>`).join('')}</g>`,
+  cardi: (a, b) => `<path d="M-36,96L-22,420H22L36,96C18,112-18,112-36,96Z" fill="${b}"/><path d="M-40,98L-26,420M40,98L26,420" stroke="#000" stroke-opacity=".25" stroke-width="7"/>`,
+  coat: (a, b) => `<path d="M-50,96C-76,110-84,140-70,168L-10,190L0,150L10,190L70,168C84,140 76,110 50,96C30,130-30,130-50,96Z" fill="${b}"/><path d="M0,186V420" stroke="#000" stroke-opacity=".4" stroke-width="6"/>`,
+};
+const shades = { pale: ['#f3d9c8', '#c39c88'], light: ['#eebd9d', '#bd8064'], tan: ['#d9a27e', '#a06c4c'], brown: ['#b0764f', '#7c4e30'], deep: ['#8a5636', '#5c3620'], olive: ['#d2a679', '#98704a'] };
+const EXTRA = { beard: c => `<path d="M-56,20C-52,92-22,106 0,106C22,106 52,92 56,20C46,46 28,44 0,46C-28,44-46,46-56,20Z" fill="${c}"/><path d="M-12,64Q0,72 12,64" stroke="#3b1a1a" stroke-width="5" fill="none" stroke-linecap="round"/>`, stubble: c => `<path d="M-56,26C-50,90-22,98 0,98C22,98 50,90 56,26C44,66 24,76 0,76C-24,76-44,66-56,26Z" fill="${c}" opacity=".22"/>`, glasses: () => '<g fill="#dfeefa" fill-opacity=".18" stroke="#1d1a24" stroke-width="5"><rect x="-52" y="-14" width="48" height="38" rx="14"/><rect x="4" y="-14" width="48" height="38" rx="14"/><path d="M-4,2h8"/></g>', freckles: () => '<g fill="#a5593a" opacity=".55"><circle cx="-34" cy="32" r="2.6"/><circle cx="-24" cy="37" r="2.4"/><circle cx="-14" cy="32" r="2.2"/><circle cx="24" cy="37" r="2.4"/><circle cx="34" cy="32" r="2.6"/></g>', hoops: () => '<g fill="none" stroke="#f2c14e" stroke-width="5"><circle cx="-68" cy="42" r="13"/><circle cx="68" cy="42" r="13"/></g>', party: () => '<path d="M-34,-84L6,-186L44,-82C20,-96-12,-96-34,-84Z" fill="#e5484d"/><path d="M-22,-112L30,-122M-10,-144L20,-150" stroke="#ffe08a" stroke-width="9"/><circle cx="6" cy="-190" r="13" fill="#ffe08a"/>' };
+function cast(id, o) { [SKIN[id], EYE[id], HAIRC[id]] = [shades[o.skin], o.eye || '#5a4632', o.hair]; [BACK[id], FRONT[id]] = CUTS[o.cut]; BODY[id] = [o.a, FITS[o.fit](o.a, o.b)]; if (o.fem) FEM.add(id); WIDE[id] = o.wide || (o.fem ? 112 : 130); CASTX[id] = (o.x || []).map(k => EXTRA[k](o.hair)).join(''); }
+cast('AVA', { skin: 'deep', eye: '#3a2414', hair: '#1d1418', cut: 'curly', fit: 'hoodie', a: '#3f7d6e', b: '#2c5c51', fem: 1, x: ['hoops'] });
+cast('DAN', { skin: 'light', eye: '#4f6b86', hair: '#6b4a2c', cut: 'messy', fit: 'shirt', a: '#3b4a6b', b: '#55688f', x: ['stubble'] });
+cast('MIA', { skin: 'pale', eye: '#4d6a3c', hair: '#23202a', cut: 'bob', fit: 'turtle', a: '#c98a3c', b: '#a8702a', fem: 1, x: ['glasses'] });
+cast('LEO', { skin: 'brown', eye: '#3b2717', hair: '#17131a', cut: 'quiff', fit: 'tee', a: '#a33d3a', b: '#7c2b2a', wide: 142 });
+cast('ZOE', { skin: 'light', eye: '#5b88a8', hair: '#d8a24a', cut: 'pony', fit: 'cardi', a: '#8e7cc3', b: '#f1ece0', fem: 1, x: ['freckles'] });
+cast('REED', { skin: 'light', eye: '#7d8a92', hair: '#3a3436', cut: 'buzz', fit: 'coat', a: '#20242e', b: '#2f3543', wide: 156, x: ['stubble'] });
+cast('LENA', { skin: 'pale', eye: '#5f8f74', hair: '#8a2f1e', cut: 'long', fit: 'sparkle', a: '#1f5c4d', b: '#f3d9c8', fem: 1 });
+cast('MAX', { skin: 'tan', eye: '#4a3a24', hair: '#4b4a50', cut: 'slick', fit: 'suit', a: '#33394d', b: '#c4313c', wide: 142, x: ['beard'] });
+cast('OSCAR', { skin: 'light', eye: '#5d7a9a', hair: '#c98b3a', cut: 'messy', fit: 'turtle', a: '#b5443f', b: '#e9dfc9', x: ['party'] });
+cast('PRIYA', { skin: 'olive', eye: '#33210f', hair: '#15101a', cut: 'pony', fit: 'cardi', a: '#d6659a', b: '#f6eede', fem: 1, x: ['glasses'] });
+cast('CLERK', { skin: 'pale', eye: '#56705a', hair: '#8d8f97', cut: 'slick', fit: 'suit', a: '#1d1b24', b: '#c4313c', x: ['glasses'] });
+cast('ADRIAN', { skin: 'light', eye: '#4c5f78', hair: '#2b2320', cut: 'slick', fit: 'suit', a: '#5a2740', b: '#f2c14e', wide: 138 });

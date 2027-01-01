@@ -3,6 +3,7 @@ const SKIN = { THEO: ['#e9b48f', '#b9785c'], COLE: ['#dca583', '#a66a4f'], HALE:
 const EYE = { THEO: '#5d7a3a', COLE: '#4a5a6b', HALE: '#6b8fa8', JUNE: '#3f8f86', MARA: '#7a4a24', INES: '#8fb4c9', ROSE: '#6a8c4a' };
 const HAIRC = { THEO: '#5a3420', COLE: '#1e1a1c', HALE: '#b9bcc4', JUNE: '#c8642c', MARA: '#1c1b2b', INES: '#2a1f28', ROSE: '#8a3320' };
 
+const CASTX = {}, FEM = new Set(['JUNE', 'MARA', 'INES', 'ROSE', 'GRAN']), WIDE = { COLE: 150, HALE: 140, THEO: 132 };
 const HEAD = 'M-63,-28C-66,26-50,62-26,84C-12,97 12,97 26,84C50,62 66,26 63,-28C60,-92-60,-92-63,-28Z';
 const BACK = {
   THEO: '<path d="M-72,-10C-92,-60-62,-112-14,-112C48,-122 92,-76 74,-8C60,10-60,10-72,-10Z"/>',
@@ -38,7 +39,7 @@ const MOUTH = {
   flat: 'M-15,61Q0,64 15,61', smile: 'M-20,57Q0,74 20,57', frown: 'M-17,66Q0,56 17,66', sad: 'M-14,66Q0,58 14,66', slow: 'M-22,58Q0,68 22,58', open: 'M-11,62Q0,54 11,62Q0,76-11,62Z' };
 
 function face(n, e) {
-  const [bh, tilt, op, m, pu] = EX[e] || EX.neutral, hc = HAIRC[n], fem = 'JUNE MARA INES ROSE'.includes(n);
+  const [bh, tilt, op, m, pu] = EX[e] || EX.neutral, hc = HAIRC[n], fem = FEM.has(n);
   const eye = s => {
     const x = s * 27;
     if (op === 0) return `<path d="M${x - 15},8Q${x},19 ${x + 15},8" class="ln"/>${e === 'cry' ? `<path d="M${x + s * 6},18q-5,14 0,19q6,-4 0,-19" fill="#cfe8f5"/>` : ''}`;
@@ -53,7 +54,7 @@ function face(n, e) {
     <g class="mouth"><path class="m0" d="${MOUTH[m]}" ${m === 'open' ? 'fill="#4a1620"' : 'fill="none"'} stroke="${fem ? '#8f3c40' : '#6d3a33'}" stroke-width="4" stroke-linecap="round"/><ellipse class="m1" cx="0" cy="64" rx="13" ry="9" fill="#4a1620" stroke="${fem ? '#8f3c40' : '#6d3a33'}" stroke-width="3"/></g>`;
 }
 function person(n, e = 'neutral', o = {}) {
-  const [sk, sh] = SKIN[n], hc = HAIRC[n], [col, det] = BODY[n], w = { COLE: 150, HALE: 140, THEO: 132 }[n] || 116;
+  const [sk, sh] = SKIN[n], hc = HAIRC[n], [col, det] = BODY[n], w = WIDE[n] || 116;
   const extra = {
     THEO: o.phones ? `<path d="M-72,-4C-84,-130 84,-130 72,-4" fill="none" stroke="#22252e" stroke-width="11"/><rect x="-86" y="-22" width="26" height="52" rx="12" fill="#e5484d"/><rect x="60" y="-22" width="26" height="52" rx="12" fill="#e5484d"/>`
       : `<path d="M-56,112C-50,158 50,158 56,112" fill="none" stroke="#22252e" stroke-width="10"/><rect x="-74" y="92" width="24" height="44" rx="11" fill="#e5484d"/><rect x="50" y="92" width="24" height="44" rx="11" fill="#e5484d"/>`,
@@ -61,16 +62,16 @@ function person(n, e = 'neutral', o = {}) {
     COLE: `<path d="M-50,44C-40,84-14,94 0,94C14,94 40,84 50,44C40,70 22,76 0,76C-22,76-40,70-50,44Z" fill="#1e1a1c" opacity=".16"/>`,
     JUNE: `<g fill="#b5673f" opacity=".6"><circle cx="-30" cy="32" r="2.6"/><circle cx="-20" cy="36" r="2.4"/><circle cx="24" cy="36" r="2.4"/><circle cx="33" cy="31" r="2.6"/></g>`,
   }[n] || '';
-  const breath = o.crew || n === Stage.st?.X ? '' : '<g class="breath"><ellipse cx="34" cy="84" rx="42" ry="20" fill="url(#puff)"/></g>';
+  const breath = o.crew || !Stage.st?.X || n === Stage.st.X ? '' : '<g class="breath"><ellipse cx="34" cy="84" rx="42" ry="20" fill="url(#puff)"/></g>';
   return `<g class="idle" style="animation-delay:-${n.charCodeAt(0) % 5}s"><g fill="${hc}">${BACK[n]}</g>
    <path d="M-24,60L-26,118L26,118L24,60Z" fill="${sh}"/>
-   <path d="M-${w},420C-${w + 8},210-${w - 10},150-52,112C-36,104-30,98-26,92L26,92C30,98 36,104 52,112C${w - 10},150 ${w + 8},210 ${w},420Z" fill="${o.crew ? '#f1eee6' : col}"/>${o.crew ? `<clipPath id="st${n}"><path d="M-${w},420C-${w + 8},210-${w - 10},150-52,112C-36,104-30,98-26,92L26,92C30,98 36,104 52,112C${w - 10},150 ${w + 8},210 ${w},420Z"/></clipPath><g clip-path="url(#st${n})" stroke="#1b1e2b" stroke-width="26">${[140, 196, 252, 308, 364, 420].map(y => `<path d="M-180,${y}Q0,${y + 24} 180,${y}"/>`).join('')}</g>` : det}
+   <path d="M-${w},420C-${w + 8},210-${w - 10},150-52,112C-36,104-30,98-26,92L26,92C30,98 36,104 52,112C${w - 10},150 ${w + 8},210 ${w},420Z" fill="${o.top || (o.crew ? '#f1eee6' : col)}"/>${o.top ? '' : o.crew ? `<clipPath id="st${n}"><path d="M-${w},420C-${w + 8},210-${w - 10},150-52,112C-36,104-30,98-26,92L26,92C30,98 36,104 52,112C${w - 10},150 ${w + 8},210 ${w},420Z"/></clipPath><g clip-path="url(#st${n})" stroke="#1b1e2b" stroke-width="26">${[140, 196, 252, 308, 364, 420].map(y => `<path d="M-180,${y}Q0,${y + 24} 180,${y}"/>`).join('')}</g>` : det}
    <path d="M0,92C36,104 ${w},130 ${w},420L40,420C60,300 50,180 0,92Z" fill="#05060f" opacity=".26"/>
    <ellipse cx="-64" cy="12" rx="11" ry="17" fill="${sk}"/><ellipse cx="64" cy="12" rx="11" ry="17" fill="${sh}"/>
    <path d="${HEAD}" fill="${sk}"/><path d="M22,-82C64,-70 66,26 46,62C38,78 20,92 4,94C34,60 40,-10 22,-82Z" fill="${sh}" opacity=".5"/>
    <path d="M-50,40Q-36,50-22,40Q-36,34-50,40Z" fill="#e0685a" opacity="${n === 'INES' ? 0 : .28}"/>
    <g class="face">${face(n, e)}</g><g fill="${hc}">${FRONT[n]}</g><path d="M-52,-60C-40,-88-10,-96 12,-94" stroke="#fff" stroke-width="5" fill="none" opacity="${n === 'HALE' || o.crew ? 0 : .16}" stroke-linecap="round"/>${o.crew && (n === 'HALE' || n === 'THEO') ? '' : extra}${o.crew ? `<path d="M-70,-40C-80,-132 80,-132 70,-40C30,-56-30,-56-70,-40Z" fill="${o.crew}"/><path d="M-76,-30C-78,-62-70,-66-60,-68C-22,-80 22,-80 60,-68C70,-66 78,-62 76,-30C32,-50-32,-50-76,-30Z" fill="${o.crew}" stroke="#05060d" stroke-opacity=".25" stroke-width="5"/>` : ''}${o.extra || ''}
-   ${o.blanket ? `<path d="M-150,420C-160,200-110,130-50,106C-30,140 30,140 50,106C110,130 160,200 150,420L60,420C66,300 40,220 0,190C-40,220-66,300-60,420Z" fill="#8a7f6c"/><path d="M-130,250H-64M-134,290H-60M64,250H130M60,290H134" stroke="#6d6250" stroke-width="7"/>` : ''}
+   ${CASTX[n] || ''}${o.blanket ? `<path d="M-150,420C-160,200-110,130-50,106C-30,140 30,140 50,106C110,130 160,200 150,420L60,420C66,300 40,220 0,190C-40,220-66,300-60,420Z" fill="#8a7f6c"/><path d="M-130,250H-64M-134,290H-60M64,250H130M60,290H134" stroke="#6d6250" stroke-width="7"/>` : ''}
    ${o.cup ? `<path d="M40,210h56l-6,64h-44Z" fill="#dfe3ea"/><path d="M58,200q-8,-18 0,-30M78,200q-8,-18 0,-30" stroke="#fff" stroke-width="4" opacity=".4" fill="none"/>` : ''}${breath}</g>`;
 }
 /* open hand, palm to us, origin = middle of palm */
