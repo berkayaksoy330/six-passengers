@@ -11,7 +11,7 @@ const VAN = svg(240, 230, `<rect x="44" y="176" width="42" height="50" rx="10" f
 const COP = svg(220, 150, `<rect x="76" y="6" width="34" height="16" rx="5" fill="#ff3b3b"/><rect x="110" y="6" width="34" height="16" rx="5" fill="#3b7bff"/><path d="M56,62L74,22H146L164,62Z" fill="#a9c3dd"/><path d="M26,62H194C206,62 210,74 210,90V126H10V90C10,74 14,62 26,62Z" fill="#f2f4f8"/><path d="M70,62H150V126H70Z" fill="#1a2233"/><circle cx="42" cy="90" r="16" fill="#fff3b0"/><circle cx="178" cy="90" r="16" fill="#fff3b0"/><rect x="24" y="122" width="40" height="26" rx="8" fill="#0e1015"/><rect x="156" y="122" width="40" height="26" rx="8" fill="#0e1015"/>`);
 const Road = {
   init(cv) { this.cv = cv; this.c = cv.getContext('2d'); },
-  reset(o) { Object.assign(this, { t: 0, dur: o.dur || 48, sight: o.sight || 4.6, x: 0, vx: 0, steer: 0, in: 0, inAt: 0, pos: 0, speed: 0, curve: 0, things: [], money: 1e6, heat: 12, hits: 0, last: {}, next: 3.2, n: 0, shake: 0, spin: 0, bills: [], msg: null, over: null, off: 0 }); this.cb = o; },
+  reset(o) { Object.assign(this, { t: 0, dur: o.dur || 48, sight: o.sight || 4.6, x: 0, vx: 0, steer: 0, in: 0, inAt: 0, pos: 0, speed: 0, curve: 0, things: [], money: o.money || 1e6, cost: (o.money || 1e6) * .11, heat: 12, hits: 0, last: {}, next: 3.2, n: 0, shake: 0, spin: 0, bills: [], msg: null, over: null, off: 0 }); this.cb = o; },
   input(v) { this.in = Math.max(-1, Math.min(1, +v || 0)); this.inAt = performance.now(); },
   step(dt) {
     if (this.over) return; this.t += dt; const k = Math.min(1, this.t / 3), prog = this.t / this.dur;
@@ -20,7 +20,7 @@ const Road = {
     if (performance.now() - this.inAt > 1300) this.in *= 1 - dt * 3;
     this.steer += (this.in - this.steer) * Math.min(1, dt * 14); this.vx += (this.steer * 2.15 - this.vx) * Math.min(1, dt * 6.5); this.x += (this.vx - this.curve * this.speed * .1) * dt * k;
     if (Math.abs(this.x) > 1.45) { this.x = Math.sign(this.x) * 1.45; this.vx = 0; }
-    if (Math.abs(this.x) > 1.08 && this.t > 3) { this.shake = Math.max(this.shake, .25); this.off += dt; if (this.off > .5) { this.off = 0; this.lose(10000, 1); } } else this.off = 0;
+    if (Math.abs(this.x) > 1.08 && this.t > 3) { this.shake = Math.max(this.shake, .25); this.off += dt; if (this.off > .5) { this.off = 0; this.lose(this.cost * .09, 1); } } else this.off = 0;
     this.heat = Math.max(4, this.heat - dt * 1.6); this.shake = Math.max(0, this.shake - dt * 1.5); this.spin *= 1 - dt * 3;
     this.next -= dt; if (this.next <= 0 && this.t < this.dur - 5.5) { this.next = 2.15 - prog * .65; this.row(prog); }
     for (const o of this.things) { o.z -= this.speed * dt; if (!o.done && o.z < 1.08 && o.z > .7) { const d = Math.abs(o.x - this.x), reach = THING[o.k].w / 2 + .2; if (d < reach) { o.done = 1; o.hit = 1; this.crash(o); } } if (!o.done && o.z <= .7) { o.done = 1; if (Math.abs(o.x - this.x) < .62) { this.say('CLOSE!', '#ffe08a', .6); this.cb.fx('whoosh'); } } }
@@ -31,7 +31,7 @@ const Road = {
   row(p) { const ks = Object.keys(THING), lanes = [-.66, 0, .66], two = this.n > 3 && Math.random() < .3 + p * .35, free = Math.floor(Math.random() * 3); let hit = lanes.map((_, i) => i).filter(i => i !== free); if (!two) hit = [this.n % 2 && Math.abs(this.x) < .9 ? lanes.reduce((b, l, i) => Math.abs(l - this.x) < Math.abs(lanes[b] - this.x) ? i : b, 0) : hit[Math.floor(Math.random() * 2)]]; this.n++;
     for (const i of hit) { const o = { k: ks[Math.floor(Math.random() * ks.length)], x: lanes[i], z: 15, side: ['LEFT', 'MIDDLE', 'RIGHT'][i], id: this.n + '-' + i }; this.things.push(o); this.cb.warn(o, (15 - 1) / Math.max(1, this.speed)); } },
   lose(n, quiet) { n = Math.min(n, this.money); this.money -= n; const W = this.cv.width, H = this.cv.height; for (let i = 0; i < (quiet ? 2 : 26); i++) this.bills.push({ x: W / 2 + (Math.random() - .5) * 120, y: H * .72, vx: (Math.random() - .5) * W * .8, vy: -Math.random() * H * .9, r: Math.random() * 6, vr: (Math.random() - .5) * 14 }); },
-  crash(o) { this.hits++; this.last[o.k] = (this.last[o.k] || 0) + 1; this.heat += 21; this.shake = 1; this.spin = (this.x < o.x ? -1 : 1) * .5; this.vx = (this.x < o.x ? -1 : 1) * 1.3; this.speed *= .45; this.lose(110000); this.say({ COW: 'MOOO!', TRUCK: 'CRUNCH!', SOFA: 'WHY IS THERE A SOFA?', CONES: 'BONK! BONK! BONK!', DONUT: 'DONUT!' }[o.k], '#ff6a5a', 1.3); this.cb.fx('crash', this.hits); },
+  crash(o) { this.hits++; this.last[o.k] = (this.last[o.k] || 0) + 1; this.heat += 21; this.shake = 1; this.spin = (this.x < o.x ? -1 : 1) * .5; this.vx = (this.x < o.x ? -1 : 1) * 1.3; this.speed *= .45; this.lose(this.cost); this.say({ COW: 'MOOO!', TRUCK: 'CRUNCH!', SOFA: 'WHY IS THERE A SOFA?', CONES: 'BONK! BONK! BONK!', DONUT: 'DONUT!' }[o.k], '#ff6a5a', 1.3); this.cb.fx('crash', this.hits); },
   say(t, c, s) { this.msg = { t: s, m: t, c, s }; },
   end(r) { this.over = r; this.cb.end(r); },
   draw() {

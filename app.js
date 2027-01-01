@@ -11,7 +11,7 @@ const Game = {
   players: [], n: 0, paused: false, speed: +(new URLSearchParams(location.search).get('speed')) || 1,
   /* ---- lobby ---- */
   init() {
-    document.body.className = 'host'; Stage.mount($('#stage')); this.code = this.load()?.code || Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[rnd(24)]).join(''); this.sid = Math.random().toString(36).slice(2, 8); this.q = null; this.phase = 'lobby';
+    document.body.className = 'host'; Stage.mount($('#stage')); this.code = this.load()?.code || Array.from({ length: 4 }, () => 'ABCDEFGJKLMNPQRSTUVWXYZ'[rnd(23)]).join(''); this.sid = Math.random().toString(36).slice(2, 8); this.q = null; this.phase = 'lobby';
     this.online = location.protocol.startsWith('http') && !/claude/.test(location.hostname) && window.mqtt; const u = new URL(location.href); u.search = ''; u.hash = ''; const b = new URLSearchParams(location.search).get('b'); u.searchParams.set('j', this.code); if (b) u.searchParams.set('b', b); this.url = u.href;
     if (this.online) { const q = qrcode(0, 'M'); q.addData(this.url); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); $('#code').textContent = this.code; $('#addr').textContent = u.host + u.pathname.replace(/index\.html$/, '').replace(/\/$/, '');
       this.link = new Link(this.code, { onState: up => { $('#net').textContent = up ? '' : 'Connecting to the phone service. If this stays, check your internet or play without phones.'; if (up) this.push(); }, onMsg: (t, m) => t === 'h' && this.hear(m) }); this.link.open(['h']); $('#net').textContent = 'Connecting to the phone service.';
