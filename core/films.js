@@ -9,4 +9,4 @@ const FILMS = [
   { id: 'train', soon: 1, title: 'Six Passengers', shelf: 'film', genre: 'Horror', mins: '15 min', min: 2, best: '3 to 6', bg: '#0a1330', ac: '#ffcf7d', line: 'The last train, six passengers, and one of them is not human.', how: ['Everyone gets a different secret clue.', 'One of you may be lying.', 'The monster is somebody else every time.'], frame: 'train/', ends: {} },
 ];
 
-const LIVE = FILMS.filter(f => !f.soon);
+const LIVE = FILMS.filter(f => !f.soon || new URLSearchParams(location.search).has('all'));
