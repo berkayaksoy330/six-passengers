@@ -30,7 +30,7 @@ const Road = {
   say(t, c, s) { this.msg = { t: s, m: t, c, s }; },
   end(r) { this.over = r; this.cb.end(r); },
   draw() {
-    const c = this.c, cv = this.cv, W = cv.width, H = cv.height, hor = H * .43, ch = H * .46, rw = W * .36, s = this.shake, now = performance.now() / 1000; c.save(); c.translate((Math.random() - .5) * s * 34, (Math.random() - .5) * s * 24);
+    const c = this.c, cv = this.cv, W = cv.width, H = cv.height, hor = H * .43, ch = H * .46, rw = W * .36, s = this.shake, now = performance.now() / 1000; c.save(); c.translate(Math.round((Math.random() - .5) * s * 34), Math.round((Math.random() - .5) * s * 24));
     const g = c.createLinearGradient(0, 0, 0, hor); g.addColorStop(0, '#0b0f2c'); g.addColorStop(1, '#4a2f6b'); c.fillStyle = g; c.fillRect(-60, -60, W + 120, hor + 62);
     c.fillStyle = '#f6edcf'; c.beginPath(); c.arc(W * .78 - this.curve * 60, H * .14, H * .055, 0, 7); c.fill();
     if (rok(CITY)) { const cw = W * 1.15, h2 = cw * CITY.naturalHeight / CITY.naturalWidth; let x = -((this.curve * 130 + this.pos * 3) % cw + cw) % cw; for (; x < W; x += cw - 2) c.drawImage(CITY, x, hor - h2 * .94, cw, h2); const hz = c.createLinearGradient(0, hor - h2 * .5, 0, hor); hz.addColorStop(0, 'rgba(84,52,116,0)'); hz.addColorStop(1, 'rgba(84,52,116,1)'); c.fillStyle = hz; c.fillRect(-60, hor - h2 * .5, W + 120, h2 * .5 + 2); }
@@ -39,8 +39,10 @@ const Road = {
     const far = [84, 52, 116], mix = (h, k) => { const n = parseInt(h.slice(1), 16); return `rgb(${[n >> 16, n >> 8 & 255, n & 255].map((v, i) => Math.round(v + (far[i] - v) * k)).join()})`; }, haze = z => Math.max(0, Math.min(1, (z - 2.6) / 9)) ** .8;
     c.fillStyle = mix('#17293a', 1); c.fillRect(-60, Math.floor(hor), W + 120, H - hor + 60);
     const Z = []; for (let z = 16; z > .62; z *= .94) Z.push(z); Z.push(.62);
-    for (let i = 0; i < Z.length - 1; i++) { const a = Z[i], b = Z[i + 1], seg = Math.floor((this.pos + (a + b) / 2) * 1.25) % 2, k = haze((a + b) / 2), y1 = Math.round(P(0, a)[1]), y2 = Math.round(P(0, b)[1]); if (y2 <= y1) continue; const q = (x1, x2, col) => { c.fillStyle = mix(col, k); c.beginPath(); c.moveTo(P(x1, a)[0], y1); c.lineTo(P(x2, a)[0], y1); c.lineTo(P(x2, b)[0], y2); c.lineTo(P(x1, b)[0], y2); c.fill(); };
-      c.fillStyle = mix(seg ? '#1b3343' : '#182d3d', k); c.fillRect(-60, y1, W + 120, y2 - y1); q(-1.15, 1.15, seg ? '#e9e4d8' : '#c4403c'); q(-1.06, 1.06, '#3a3d50'); if (seg) { q(-.35, -.31, '#e6dfc9'); q(.31, .35, '#e6dfc9'); } }
+    const rows = []; for (let i = 0; i < Z.length - 1; i++) { const a = Z[i], b = Z[i + 1], y1 = Math.round(P(0, a)[1]), y2 = Math.round(P(0, b)[1]); if (y2 > y1) rows.push([a, b, y1, y2 + 1, Math.floor((this.pos + (a + b) / 2) * 1.25) % 2, haze((a + b) / 2)]); }
+    /* one layer at a time. Mixing them row by row lets the grass shine through the road as thin lines */
+    for (const [, , y1, y2, sg, k] of rows) { c.fillStyle = mix(sg ? '#1b3343' : '#182d3d', k); c.fillRect(-60, y1, W + 120, y2 - y1); }
+    for (const [x1, x2, f] of [[-1.15, 1.15, sg => sg ? '#e9e4d8' : '#c4403c'], [-1.06, 1.06, () => '#3a3d50'], [-.35, -.31, sg => sg && '#e6dfc9'], [.31, .35, sg => sg && '#e6dfc9']]) for (const [a, b, y1, y2, sg, k] of rows) { const col = f(sg); if (!col) continue; c.fillStyle = mix(col, k); c.beginPath(); c.moveTo(P(x1, a)[0], y1); c.lineTo(P(x2, a)[0], y1); c.lineTo(P(x2, b)[0], y2); c.lineTo(P(x1, b)[0], y2); c.fill(); }
     /* a little light on the road around the van, so it looks as solid as the toys on it */
     { const g2 = c.createRadialGradient(W / 2, hor + ch, 0, W / 2, hor + ch, W * .46); g2.addColorStop(0, 'rgba(255,214,170,.2)'); g2.addColorStop(1, 'rgba(255,214,170,0)'); c.fillStyle = g2; c.fillRect(0, hor, W, H - hor); const g3 = c.createLinearGradient(0, H * .8, 0, H); g3.addColorStop(0, 'rgba(6,6,20,0)'); g3.addColorStop(1, 'rgba(6,6,20,.55)'); c.fillStyle = g3; c.fillRect(-60, H * .8, W + 120, H * .2 + 60); }
     /* everything standing on the ground, back to front. Solid pictures, darker far away, never see-through */

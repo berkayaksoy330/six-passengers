@@ -96,3 +96,5 @@ body.phone #phone.walk{padding:14px 16px 18px;gap:12px;height:100dvh;min-height:
 .glow{animation:glw .5s steps(2) infinite}@keyframes glw{50%{opacity:.65}}
 .chat.still,.chat.still p:not(:last-child){animation:none}
 #pn.dn{padding-top:19vh}
+/* toys move in small steps, like stop motion. It also keeps slow computers smooth */
+.shot{will-change:transform}.idle{animation-timing-function:steps(5)}.talk .idle{animation-timing-function:steps(2)}
