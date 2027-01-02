@@ -83,3 +83,5 @@ body.phone{background:radial-gradient(120% 70% at 50% 0,color-mix(in srgb,var(--
 .fcard.lock{cursor:default}.fcard.lock img{filter:saturate(.35) brightness(.6)}.fcard.lock:hover{transform:none}
 
 #pn.low h2{font-size:clamp(30px,4.1vw,72px)}#pn .quote.huge{text-align:center}
+#phone .mefig{width:auto;height:min(30vh,230px);margin:0 auto -10px}body.phone #phone .mad input{background:#fff!important;border-color:#241310!important}#phone .mad{padding:18px 20px}#phone .link{padding:4px;margin:-8px auto}#phone{gap:18px}#phone .btn.shout{min-height:150px;font:700 62px/1 "Barlow Condensed",sans-serif;background:#d6332c;color:#fff;box-shadow:0 10px 0 #8d1b17;border-radius:24px}#phone .btn.shout:disabled{opacity:.35}
+@media(max-height:700px){#phone p{font-size:17px}#phone h2{font-size:34px}#phone .v{min-height:60px}#phone{gap:14px}}
