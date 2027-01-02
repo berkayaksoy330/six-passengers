@@ -1,5 +1,5 @@
 /* Not a Sound: every picture. The sets are in hush/p. Players by candle light are toys/n<look>_<mood> */
-const NP = n => plate('hush', n), night = (p, m = 'neutral') => `<g class="idle">${toyImg(`n${p.look}_${m}`, 'm0')}${toyImg(`n${p.look}_talk`, 'm1')}</g>`, lay = n => `<image href="${ROOT}hush/p/${n}.webp" x="-800" y="-872" width="1600" height="900"/>`;
+const NP = n => plate('hush', n), night = (p, m = 'neutral') => `<g class="idle">${toyImg(`n${p.look}_${m}`, 'm0 mx')}${toyImg(`n${p.look}_neutral`, 'mn')}${toyImg(`n${p.look}_talk`, 'm1')}</g>`, lay = n => `<image href="${ROOT}hush/p/${n}.webp" x="-800" y="-872" width="1600" height="900"/>`;
 const cand = (x, y, s, on) => `<g transform="translate(${x},${y}) scale(${s})">${on ? '<circle cy="-420" r="620" fill="url(#ncan)" class="nfl"/>' : ''}<image href="${ROOT}hush/p/candle_${on ? 'on' : 'off'}.webp" x="-800" y="-857" width="1600" height="900"/></g>`, cands = (n, y = 905, s = .36) => [0, 1, 2].map(i => cand(590 + i * 210, y, s, i < n)).join('');
 const NDEF = `<defs><radialGradient id="ncan"><stop offset="0" stop-color="#ffb860" stop-opacity=".55"/><stop offset=".45" stop-color="#e8913a" stop-opacity=".18"/><stop offset="1" stop-color="#e8913a" stop-opacity="0"/></radialGradient></defs>`;
 const itAt = z => `translate(${800 + Math.sin(z * 9) * 26}px,${640 + z * z * 400}px) scale(${.4 + z * .98})`;

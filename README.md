@@ -5,7 +5,7 @@ Party games for liars. One big screen, a phone each, nothing to install. Play it
 **On the shelf**
 
 - **Guilty, Obviously.** Put a friend on trial for something stupid. They answer one real question: truth, or lie. The nose decides.
-- **Worst Heist Ever.** Rob a bank for your grandmother. One of you drives by turning a phone.
+- **Worst Heist Ever.** One of you owes $40,000 to a woman with a laundromat, so you all rob a bank. One of you drives by turning a phone.
 - **Not a Sound.** Something in the house hunts by sound. It has also learned jokes. Do not laugh.
 
 Lie, and your nose grows. In every game.

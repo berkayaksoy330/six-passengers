@@ -15,7 +15,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:n
 .grain{opacity:.07;inset:-50%;background-size:180px;animation:grain .5s steps(4) infinite}@keyframes grain{25%{transform:translate(3%,-4%)}50%{transform:translate(-4%,2%)}75%{transform:translate(2%,4%)}}
 .card{position:absolute;inset:0;display:grid;place-items:center;text-align:center;white-space:pre-line;font:700 clamp(40px,7vw,110px)/1.1 "Barlow Condensed","Arial Narrow",sans-serif;opacity:0}.card.on{opacity:1;animation:in 1.2s}@keyframes in{from{opacity:0}}
 .idle{animation:idle 4.6s ease-in-out infinite}@keyframes idle{50%{transform:translateY(4px)}}.eye{animation:blink 5.2s infinite}@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
-.m1{opacity:0}.talk .m0{animation:flap .26s steps(1) infinite}.talk .m1{animation:flap .26s steps(1) infinite reverse}@keyframes flap{0%{opacity:0}50%{opacity:1}}
+.m1,.mn{visibility:hidden}.talk .mn{visibility:visible}.talk .mx,.flap .talk .m0,.flap .talk .mn{visibility:hidden}.flap .talk .m1{visibility:visible}
 .breath{opacity:0}.talk .breath{animation:puff 1.5s ease-out infinite}@keyframes puff{0%{opacity:0;transform:translate(0,0)}30%{opacity:.9}100%{opacity:0;transform:translate(46px,-22px)}}[data-out] .breath{display:none}
 .land.slow{animation:go 26s linear infinite}.land.mid{animation:go 9s linear infinite}.land.fast{animation:go 2.4s linear infinite}@keyframes go{to{transform:translateX(-3200px)}}
 .rush{animation:rush .18s steps(3) infinite}@keyframes rush{to{transform:translateX(-90px)}}.bang{animation:bang .62s cubic-bezier(.3,0,.2,1) infinite}@keyframes bang{0%,100%{transform:scale(1)}45%{transform:scale(.86) translateY(-26px)}}

@@ -4,7 +4,8 @@ const ROOT = document.currentScript.src.replace(/core\/toy\.js.*$/, ''), toySrc 
 const DEFS = '';
 const MOOD = { neutral: 'neutral', smile: 'smile', happy: 'cheer', cheer: 'cheer', scared: 'scared', sad: 'sad', angry: 'angry', talk: 'talk' };
 const toyImg = (n, c = '') => `<image class="${c}" href="${toySrc(n)}" x="-180" y="-151" width="360" height="360"/>`;
-const toy = (n, e = 'neutral') => `<g class="idle">${toyImg(n + '_' + (MOOD[e] || 'neutral'), 'm0')}${toyImg(n + '_talk', 'm1')}</g>`;
+/* three pictures on top of each other: the mood, and the two that take turns while somebody talks. mx goes away during talking, so arms never jump */
+const toy3 = (a, b, c) => `<g class="idle">${a === b ? '' : toyImg(a, 'm0 mx')}${toyImg(b, a === b ? 'm0' : 'mn')}${toyImg(c, 'm1')}</g>`, toy = (n, e = 'neutral') => toy3(n + '_' + (MOOD[e] || 'neutral'), n + '_neutral', n + '_talk');
 /* sideways, with a nose of length k (0 honest, 8 terrible) */
 const noseImg = (l, k, c = '') => `<image class="${c}" href="${toySrc(`${l}_nose${k}`)}" x="-149" y="-152" width="${k > 6 ? 721 : 515}" height="360.5"/>`;
 /* a full picture, or a see-through layer in front of somebody */
