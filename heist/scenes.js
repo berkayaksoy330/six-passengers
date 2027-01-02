@@ -1,5 +1,5 @@
 /* Worst Heist Ever: every picture. The sets are in heist/p, the people are in toys */
-const HP = n => plate('heist', n), sc = n => n > 6 ? 1.18 : n > 4 ? 1.36 : 1.6, gran = (e = 'smile') => toy('granny', e), gary = e => toy('gary', e);
+const HP = n => plate('heist', n), sc = n => n > 6 ? 1.18 : n > 4 ? 1.36 : 1.6, gran = (e = 'smile') => toy('granny', e === 'sad' || e === 'scared' ? 'neutral' : e), gary = e => toy('gary', e);
 const S = {
   van: (ps, e = 'neutral', ge) => F16(`${HP('van_b')}<clipPath id="tvs"><rect x="542" y="52" width="516" height="326" rx="16"/></clipPath><g clip-path="url(#tvs)">${at(800, 262, 1.2, gran(ge || 'smile'), 'g')}<g opacity=".13" stroke="#3a1030" stroke-width="3">${Array.from({ length: 27 }, (_, i) => `<path d="M540,${56 + i * 12}H1060"/>`).join('')}</g></g>${row(ps, 590, sc(ps.length), e, 90, 1510)}${HP('van_f')}`),
   bank: (p, e, ge = 'neutral') => F16(`${HP('bank_b')}${at(470, 470, 1.95, crew(p, e), p.id)}${at(1225, 372, 1.85, gary(ge), 'y')}${HP('bank_f')}`),
