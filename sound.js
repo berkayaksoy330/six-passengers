@@ -1,6 +1,11 @@
-/* Every effect is made in the browser with Web Audio. Only the voices are files. */
+/* Effects and music are sampled instruments (snd/). Anything without a file is made in the browser with Web Audio. */
 const Sound = {
-  ctx: null, buf: {}, raw: {},
+  ctx: null, buf: {}, raw: {}, pk: {},
+  /* recorded effects: fetched once, decoded when first needed */
+  PACK: 'bang vote pop tick chime win lose sting boom slam heart metal thud steps scare whoosh tinny roll nosegrow honest clap obj sad'.split(' '),
+  async pack(base, more = []) { for (const n of [...this.PACK, ...more]) if (!this.pk[n]) for (let i = 0; i < 2; i++) try { const r = await fetch(`${base}snd/${n}.mp3`); if (!r.ok) break; this.pk[n] = { raw: await r.arrayBuffer() }; break; } catch { await new Promise(r => setTimeout(r, 900)); } },
+  async sample(n) { const p = this.pk[n]; if (!p || !this.ctx) return null; return p.b ||= await (p.d ||= this.ctx.decodeAudioData(p.raw.slice(0)).catch(() => null)); },
+  async hit(n, v = 1) { const b = await this.sample(n); if (!b) return null; const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); s.buffer = b; g.gain.value = v; s.connect(g).connect(this.fx); s.start(); return { stop: () => { g.gain.setTargetAtTime(0, this.ctx.currentTime, .05); } }; },
   lineId(s) { let a = 5381; for (const c of s) a = (a * 33 ^ c.codePointAt(0)) >>> 0; return a.toString(36); },
   async preload() { for (let n = 0; n < 3; n++) try { const all = await (await fetch('voices.json')).json(); for (const id in all) this.raw[id] = Uint8Array.from(atob(all[id]), c => c.charCodeAt(0)).buffer; return; } catch { await new Promise(r => setTimeout(r, 1500)); } },
   start() {
@@ -33,7 +38,7 @@ const Sound = {
   burst(at, dur, f, type = 'bandpass', q = 1, v = .5, f2) { const c = this.ctx, t = c.currentTime + at, s = c.createBufferSource(), fl = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.white; s.loop = true; fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + Math.min(.02, dur / 4)); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(fl).connect(g).connect(this.fx); s.start(t, Math.random()); s.stop(t + dur + .05); },
   tone(at, dur, f, f2 = f, type = 'sine', v = .3, a = .01) { const c = this.ctx, t = c.currentTime + at, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + dur); o.connect(g).connect(this.fx); o.start(t); o.stop(t + dur + .05); },
   play(n) {
-    if (!this.ctx) return; const B = (...a) => this.burst(...a), T = (...a) => this.tone(...a);
+    if (!this.ctx) return; if (this.pk[n]) return this.hit(n); const B = (...a) => this.burst(...a), T = (...a) => this.tone(...a);
     const thump = (at, v = .8) => { T(at, .22, 120, 45, 'sine', v); B(at, .09, 420, 'lowpass', 1, v * .7); };
     const F = {
       bang: () => [0, .28, .62, .9, 1.24].forEach(t => { thump(t, .9); B(t, .12, 1500, 'bandpass', 3, .16); }), thud: () => thump(0, 1), steps: () => [0, .45, .9, 1.35, 1.8].forEach(t => thump(t, .3)), run: () => [0, .22, .44, .66, .88, 1.1, 1.32].forEach(t => thump(t, .4)),

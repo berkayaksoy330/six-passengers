@@ -1,12 +1,19 @@
 # Nightliar
 
-Films and party games for 2 to 8 friends. One big screen, everyone's phone, nothing to install.
+Party games for liars. One big screen, a phone each, nothing to install. Play it at https://berkayaksoy330.github.io/six-passengers
 
-Live: https://berkayaksoy330.github.io/six-passengers
+**On the shelf**
 
-- `index.html` the shelf, `play/` the phone page
-- `core/` the shared engine: room, votes, timing, music, characters, end pictures
-- `core/films.js` the list of films. Each film has its own folder with `film.js` (story), `scenes.js` (pictures), `lines.json` (subtitles) and `voices.json` (speech)
-- `train/` Six Passengers, the first film, runs on its own older engine
+- **Guilty, Obviously.** Put a friend on trial for something stupid. They answer one real question: truth, or lie. The nose decides.
+- **Worst Heist Ever.** Rob a bank for your grandmother. One of you drives by turning a phone.
+- **Not a Sound.** Something in the house hunts by sound. It has also learned jokes. Do not laugh.
 
-Voices: Kokoro TTS (Apache 2.0). Fonts: Barlow (OFL). Phones connect through public MQTT brokers, messages are encrypted with a key made from the room code.
+Lie, and your nose grows. In every game.
+
+**Coming next:** The House Knows, Eleven Fifty-Nine, Do Not Touch Anything, Six Passengers.
+
+## How it is made
+
+A static site, no build step. The big screen runs the game (`core/engine.js`), phones open `play/` and talk to it through a public MQTT relay, encrypted with the room code. Every game is a folder with `film.js` (rules), `scenes.js` (pictures), `lines.json` (words), `voices.json` (speech) and `p/` (3D sets). Players are 3D figures in `toys/`.
+
+Made with free tools: Blender (sets and characters), FluidR3 GM (sampled instruments, MIT), Chatterbox (voices, MIT), MQTT.js (MIT), qrcode-generator (MIT), Barlow (OFL).
